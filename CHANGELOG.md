@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.2.131] - 2026-12-30
+
+## Verified changes since v0.2.130
+
+- Paste: explain image/video/PDF clipboards instead of "no text"; paste copied links ([`dc4e2ab2`](https://github.com/soum91/aukkhor/commit/dc4e2ab21c8ffe6f2a4b1049a498b3035f54592e); `ios/Keyboard/KeyboardViewController.swift`, `ios/Tests/KeyboardBehaviorTests.swift`)
+- catalog: publish only Aukkhor keyboard 0.2.130 ([`fbd97049`](https://github.com/soum91/aukkhor/commit/fbd9704997ffa147dbcdc029eeaf5f75dfc230f4); `aukkhor-keyboard-v17.json`, `repo.json`, `source.json`)
+- catalog: publish only Aukkhor keyboard 0.2.129 ([`a44905a4`](https://github.com/soum91/aukkhor/commit/a44905a4d77d50a6021529373f00c6c1a2b0a63b); `aukkhor-keyboard-v17.json`, `repo.json`, `source.json`)
+
+[Inspect exact code changes](https://github.com/soum91/aukkhor/compare/v0.2.130...v0.2.131)
+
 ## [v0.2.130] - 2026-11-13
 
 ## Verified changes since v0.2.129
