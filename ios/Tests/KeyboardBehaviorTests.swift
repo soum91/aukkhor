@@ -847,6 +847,19 @@ private final class MemoryTextProxy: NSObject, UITextDocumentProxy {
         XCTAssertEqual(KeyboardViewController.editDistance("dont", "don't"), 1)
     }
 
+    func testNonTextClipboardIsExplainedAndLinksPasteAsText() throws {
+        let board = UIPasteboard.withUniqueName()
+        defer { UIPasteboard.remove(withName: board.name) }
+        XCTAssertEqual(KeyboardViewController.nonTextClipboardMessage(board), "Clipboard is empty")
+        let pixel = UIGraphicsImageRenderer(size: CGSize(width: 2, height: 2)).image { _ in }
+        board.setData(try XCTUnwrap(pixel.pngData()), forPasteboardType: "public.png")
+        XCTAssertNil(KeyboardViewController.clipboardText(board))
+        XCTAssertTrue(KeyboardViewController.nonTextClipboardMessage(board).hasPrefix("Clipboard has an image"),
+                      "A copied screenshot must not be reported as 'no text'")
+        board.url = URL(string: "https://example.com/a")
+        XCTAssertEqual(KeyboardViewController.clipboardText(board), "https://example.com/a")
+    }
+
     func testCollapseButtonIsAlwaysInTheTopStrip() throws {
         let (keyboard, _) = keyboard()
         func buttons(_ view: UIView) -> [UIButton] {

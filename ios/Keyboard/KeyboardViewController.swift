@@ -1711,7 +1711,7 @@ final class KeyboardViewController: UIInputViewController, UIInputViewAudioFeedb
 
     private func saveCurrentClipboard() {
         guard requireClipboardAccess() else { return }
-        guard let value = UIPasteboard.general.string else { show("Clipboard has no text"); return }
+        guard let value = Self.clipboardText() else { show(Self.nonTextClipboardMessage()); return }
         recordClip(value)
         buildKeys()
         show("Clipboard saved for this keyboard session")
@@ -2458,13 +2458,42 @@ final class KeyboardViewController: UIInputViewController, UIInputViewAudioFeedb
 
     private func paste() {
         guard requireClipboardAccess() else { return }
-        if let value = UIPasteboard.general.string {
+        if let value = Self.clipboardText() {
             commitBuffer(); proxyInsert(value)
             recordClip(value); refreshSuggestions()
+        } else {
+            show(Self.nonTextClipboardMessage())
         }
-        else if UIPasteboard.general.hasImages {
-            show("Image ready: touch and hold the app's text field, then Paste")
-        } else { show("Clipboard has no text") }
+    }
+
+    // Text, or a copied link as text.
+    static func clipboardText(_ board: UIPasteboard = .general) -> String? {
+        if let value = board.string, !value.isEmpty { return value }
+        return board.url?.absoluteString
+    }
+
+    // iOS lets a keyboard insert text only (UITextDocumentProxy.insertText);
+    // images, files and Genmoji can only be pasted by the app itself. Say
+    // what is on the clipboard instead of a misleading "no text".
+    static func nonTextClipboardMessage(_ board: UIPasteboard = .general) -> String {
+        guard board.numberOfItems > 0 else { return "Clipboard is empty" }
+        let types = board.types
+        func has(_ prefixes: [String]) -> Bool {
+            types.contains { type in prefixes.contains { type.hasPrefix($0) } }
+        }
+        let kind: String
+        if board.hasImages || has(["public.png", "public.jpeg", "public.heic", "public.heif",
+                                   "public.image", "public.tiff", "com.compuserve.gif",
+                                   "com.apple.uikit.image"]) {
+            kind = "an image"
+        } else if has(["public.movie", "public.mpeg-4", "com.apple.quicktime-movie"]) {
+            kind = "a video"
+        } else if has(["com.adobe.pdf"]) {
+            kind = "a PDF"
+        } else {
+            kind = "something that is not text"
+        }
+        return "Clipboard has \(kind). Keyboards can only type text: touch and hold the field, then tap Paste"
     }
 
     private func requireClipboardAccess(network: Bool = false) -> Bool {
@@ -2510,7 +2539,7 @@ final class KeyboardViewController: UIInputViewController, UIInputViewAudioFeedb
 
     private func sendClipboardToPC() {
         guard requireClipboardAccess(network: true) else { return }
-        guard let value = UIPasteboard.general.string else { show("Clipboard has no text") ; return }
+        guard let value = Self.clipboardText() else { show(Self.nonTextClipboardMessage()) ; return }
         recordClip(value)
         Task { [weak self] in
             do { try await AukkhorLink.shared.sendClipboard(value); await MainActor.run { self?.show("Clipboard sent to PC") } }
